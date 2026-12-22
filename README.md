@@ -20,3 +20,11 @@ Suruculere yazilan trafik cezalarinin gecmis surus verileriyle ve konum bilgiler
 5. Test Senaryolari (Test Cases)
 * TC-01 (Normal Ceza): Dogru kesilen ceza girilir -> Suphe skoru dusuk cikar, LLM calismaz.
 * TC-02 (Supheli Ceza): Konumla uyusmayan ceza girilir -> Suphe skoru yuksek cikar, LLM dilekce uretir.
+
+## 6. Sistem Darboğazları (Bottlenecks), Veri Yapıları ve Çözüm Mimarisi
+
+Projenin yüksek veri hacmi ve LLM sorguları altında performans kaybı yaşamaması için kod mimarisinde aşağıdaki darboğazlar tespit edilmiş ve veri yapılarıyla çözülmüştür:
+
+* **Eşzamanlı Veri Yığılması Darboğazı -> Kuyruk (Queue - FIFO) Çözümü:** Çok sayıda trafik cezası verisi aynı anda sisteme girdiğinde bellek ve işlemci kilitlenmesini önlemek amacıyla veriler `collections.deque` tabanlı bir kuyruk yapısına alınarak sırayla (First-In, First-Out) işlenir.
+* **LLM Gecikme ve Token Maliyeti Darboğazı -> Önbellekleme (Caching) Çözümü:** Şüphe skoru %70'i geçen her ceza için LLM API'sine sıfırdan istek atmak yüksek yanıt süresine (latency) yol açar. Aynı trafik kanunu maddeleri için üretilen hukuki taslaklar sözlük (hash map) tabanlı önbellekte tutularak tekrar eden sorgularda sıfıra yakın gecikmeyle yanıt verilir.
+* **Taslak Yönetimi ve Geri Alma İhtiyacı -> Yığın (Stack - LIFO) Çözümü:** Kullanıcının ürettiği son itiraz dilekçelerine anında erişebilmesi ve önceki taslaklara geri dönebilmesi için üretilen çıktılar yığın (Last-In, First-Out) veri yapısında saklanır.
