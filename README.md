@@ -28,3 +28,8 @@ Projenin yüksek veri hacmi ve LLM sorguları altında performans kaybı yaşama
 * **Eşzamanlı Veri Yığılması Darboğazı -> Kuyruk (Queue - FIFO) Çözümü:** Çok sayıda trafik cezası verisi aynı anda sisteme girdiğinde bellek ve işlemci kilitlenmesini önlemek amacıyla veriler `collections.deque` tabanlı bir kuyruk yapısına alınarak sırayla (First-In, First-Out) işlenir.
 * **LLM Gecikme ve Token Maliyeti Darboğazı -> Önbellekleme (Caching) Çözümü:** Şüphe skoru %70'i geçen her ceza için LLM API'sine sıfırdan istek atmak yüksek yanıt süresine (latency) yol açar. Aynı trafik kanunu maddeleri için üretilen hukuki taslaklar sözlük (hash map) tabanlı önbellekte tutularak tekrar eden sorgularda sıfıra yakın gecikmeyle yanıt verilir.
 * **Taslak Yönetimi ve Geri Alma İhtiyacı -> Yığın (Stack - LIFO) Çözümü:** Kullanıcının ürettiği son itiraz dilekçelerine anında erişebilmesi ve önceki taslaklara geri dönebilmesi için üretilen çıktılar yığın (Last-In, First-Out) veri yapısında saklanır.
+
+## 7. Veri Seti ve Makine Öğrenmesi Modeli (Final Güncellemesi)
+
+* **Veri Seti (`trafik_cezalari.csv` & `veri_uret.py`):** KVKK kısıtlamaları nedeniyle gerçek plaka verileri yerine; EDS fotoğraf varlığı, konum uyumluluğu ve gece saati değişkenlerini barındıran 200 satırlık sentetik veri seti kullanılmıştır.
+* **Karar Ağacı Modeli (`DecisionTreeClassifier`):** Veri seti %80 eğitim ve %20 test olarak bölünerek eğitilmiştir. Gelen her yeni ceza kaydı için anomali olasılığı hesaplanır; yalnızca %70 üzeri şüphe skoru alan kayıtlar LLM katmanına aktarılarak token ve maliyet tasarrufu sağlanır.
